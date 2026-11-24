@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site Preventive Maintenance — ProstarM</title>
+<meta name="theme-color" content="#0b3f7a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="ProstarM preventive maintenance checklist for Aadhaar centre UPS installations.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="loginView">
+  <div class="loginbox">
+    <img class="loginbanner" id="loginBanner" alt="Proudly Powering India's Future with ProstarM">
+    <div class="loginhead">
+      <img class="loginlogo" id="loginLogo" alt="ProstarM — Power Redefined">
+      <div class="langtoggle" id="langToggle">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिं</button>
+      </div>
+    </div>
+    <div class="loginbody">
+      <h1 data-i18n="Preventive Maintenance">Preventive Maintenance</h1>
+      <p class="sub" data-i18n="Sign in with the employee code and password issued by your regional office.">Sign in with the employee code and password issued by your regional office.</p>
+      <div id="loginMsg"></div>
+      <span class="rolelab" data-i18n="Sign in as">Sign in as</span>
+      <div class="rolepicker" id="rolePicker"></div>
+
+      <div class="f">
+        <label for="loginUser" data-i18n="User ID">User ID</label>
+        <input type="text" id="loginUser" autocomplete="username" autocapitalize="characters" placeholder="Employee code" data-i18n-ph="Employee code">
+      </div>
+      <div class="f">
+        <label for="loginPass" data-i18n="Password">Password</label>
+        <div class="pwrow">
+          <input type="password" id="loginPass" autocomplete="current-password">
+          <button type="button" id="btnShowPass">Show</button>
+        </div>
+      </div>
+      <label class="opt remember"><input type="checkbox" id="loginRemember" checked><span data-i18n="Keep me signed in on this phone">Keep me signed in on this phone</span></label>
+      <button type="button" id="btnLogin" data-i18n="Sign in">Sign in</button>
+      <p class="loginfoot" data-i18n="Checklists are stamped with the signed-in engineer. Drafts stay on this phone until the checklist is submitted.">Checklists are stamped with the signed-in engineer. Drafts stay on this phone until the checklist is submitted.</p>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="appbar" id="appbar">
+    <div class="appbar-row">
+      <div class="brand-group">
+        <img class="brand-logo" id="hdrLogo" alt="ProstarM">
+        <div class="brand-text"><b data-i18n="PM Checklist">PM Checklist</b><span data-i18n="Anweta Venture">Anweta Venture</span></div>
+      </div>
+      <div class="idbox">
+        <strong id="hdrSurveyId">PM ID pending</strong>
+        <span class="pill" id="hdrStatus">Draft</span>
+      </div>
+    </div>
+    <div class="userrow" id="userChipWrap" style="display:none">
+      <span id="userChip"></span>
+      <div class="langtoggle" id="langToggleApp">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिं</button>
+      </div>
+      <button type="button" id="btnLogout" data-i18n="Sign out">Sign out</button>
+    </div>
+    <div class="progressbar"><i id="hdrProgress"></i></div>
+  </div>
+
+  <div class="viewtabs" id="viewTabs">
+    <button type="button" data-view="dash" id="tabDash" style="display:none"><span data-i18n="Dashboard">Dashboard</span></button>
+    <button type="button" data-view="survey" aria-selected="true"><span data-i18n="New PM visit">New PM visit</span></button>
+    <button type="button" data-view="mine" aria-selected="false"><span data-i18n="My PM visits">My PM visits</span><span class="cnt" id="mineCount">0</span></button>
+  </div>
+
+  <nav class="stepper" id="stepper" aria-label="Checklist sections"></nav>
+
+  <main>
+    <div id="surveyPanel">
+    <div class="editbar" id="editBar" style="display:none">
+      <span id="editBarText"></span>
+      <button type="button" id="btnCancelEdit" data-i18n="Cancel edit">Cancel edit</button>
+    </div>
+    <!-- ============ VISIT ============ -->
+    <section class="sec active" id="sec-visit" data-sec="visit">
+      <div class="card raised">
+        <h2 data-i18n="Select site">Select site</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Search by site code, site name, state or branch. Site details are read-only and come from the PM Site Master.">Search by site code, site name, state or branch. Site details are read-only and come from the PM Site Master.</p>
+          <div class="scope" id="siteScope">
+            <button type="button" data-scope="branch" aria-pressed="true" data-i18n="My branch">My branch</button>
+            <button type="button" data-scope="all" aria-pressed="false" data-i18n="All sites">All sites</button>
+            <select id="stateFilter" aria-label="Filter by state"></select>
+          </div>
+          <div class="f search-wrap">
+            <label for="siteSearch" class="req" data-i18n="Site">Site</label>
+            <input type="text" id="siteSearch" placeholder="e.g. PS2025123030, Kochi, Kerala" data-i18n-ph="e.g. PS2025123030, Kochi, Kerala" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="siteResults">
+            <div class="results" id="siteResults" role="listbox"></div>
+            <div class="err" id="err-site" data-i18n="Select a site from the PM Site Master to continue.">Select a site from the PM Site Master to continue.</div>
+          </div>
+
+          <div id="siteBlock" style="display:none;margin-top:14px">
+            <div class="headline">
+              <div><span data-i18n="Site code">Site code</span><strong id="hSiteCode">—</strong></div>
+              <div><span data-i18n="Site name">Site name</span><strong id="hSiteName">—</strong></div>
+              <div class="cap"><span data-i18n="UPS capacity">UPS capacity</span><strong id="hUpsCap">—</strong></div>
+            </div>
+            <dl class="master">
+              <div class="kv"><dt data-i18n="Address">Address</dt><dd id="mAddress">—</dd></div>
+              <div class="kv"><dt data-i18n="State">State</dt><dd id="mState">—</dd></div>
+              <div class="kv"><dt data-i18n="Branch / zone">Branch / zone</dt><dd id="mBranch">—</dd></div>
+            </dl>
+            <div id="pmHistory" class="histbox" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Engineer name, employee ID and visit date are captured silently from the
+           login and the device clock, and travel with the submitted record. -->
+      <input type="hidden" id="engineerName">
+      <input type="hidden" id="engineerId">
+      <input type="hidden" id="surveyDate">
+
+      <div class="card">
+        <h2 data-i18n="Site contact on the day">Site contact on the day</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="The PM site list carries no contact column, so record who was present at the centre.">The PM site list carries no contact column, so record who was present at the centre.</p>
+          <div class="grid two">
+            <div class="f"><label for="customerProject" data-i18n="Customer / project">Customer / project</label><input type="text" id="customerProject" data-save autocomplete="off" placeholder="Anweta Venture"></div>
+            <div class="f"><label for="contactName" data-i18n="Contact name">Contact name</label>
+              <input type="text" id="contactName" data-save autocomplete="off"></div>
+            <div class="f"><label for="contactPhone" data-i18n="Contact number">Contact number</label>
+              <input type="text" id="contactPhone" data-save inputmode="tel" autocomplete="off"></div>
+          </div>
+
+          <h3 data-i18n="Site condition photographs">Site condition photographs</h3>
+          <div class="photos" data-photo="site" data-label="Site and UPS room"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Location">Location</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Capture the GPS location while standing at the site. This is required before the checklist can be submitted.">Capture the GPS location while standing at the site. This is required before the checklist can be submitted.</p>
+          <div class="gps" id="gpsBox">
+            <button type="button" id="btnGps">Capture location</button>
+            <span class="out" id="gpsOut">Location not captured.</span>
+          </div>
+          <div class="err" id="err-gps" data-i18n="Capture the GPS location at the site. If it fails, move near a window or step outside and try again.">Capture the GPS location at the site. If it fails, move near a window or step outside and try again.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ UPS UNIT ============ -->
+    <section class="sec" id="sec-ups" data-sec="ups">
+      <div class="card">
+        <h2 data-i18n="UPS unit">UPS unit</h2>
+        <div class="cbody">
+          <h3 data-i18n="Identification">Identification</h3>
+          <div class="grid two">
+            <div class="f"><label for="upsMake" class="req" data-i18n="UPS make">UPS make</label>
+              <input type="text" id="upsMake" data-save autocomplete="off">
+              <div class="err" id="err-upsMake" data-i18n="Enter the UPS make.">Enter the UPS make.</div></div>
+            <div class="f"><label for="upsModel" data-i18n="UPS model">UPS model</label>
+              <input type="text" id="upsModel" data-save autocomplete="off"></div>
+            <div class="f"><label for="upsSerial" class="req" data-i18n="UPS serial number">UPS serial number</label>
+              <input type="text" id="upsSerial" data-save autocomplete="off" autocapitalize="characters">
+              <div class="err" id="err-upsSerial" data-i18n="Enter the UPS serial number.">Enter the UPS serial number.</div></div>
+            <div class="f"><label for="upsCommDate" data-i18n="Commissioning date">Commissioning date</label>
+              <input type="date" id="upsCommDate" data-save></div>
+          </div>
+
+          <h3 data-i18n="Running condition">Running condition</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="UPS running mode at the time of visit">UPS running mode at the time of visit</span>
+            <div class="opts" id="upsMode">
+              <label class="opt"><input type="radio" name="upsMode" value="Normal / Line Mode"><span data-i18n="Normal / line mode">Normal / line mode</span></label>
+              <label class="opt"><input type="radio" name="upsMode" value="Battery Mode"><span data-i18n="Battery mode">Battery mode</span></label>
+              <label class="opt"><input type="radio" name="upsMode" value="Bypass Mode"><span data-i18n="Bypass mode">Bypass mode</span></label>
+              <label class="opt"><input type="radio" name="upsMode" value="UPS Off / Not Working"><span data-i18n="UPS off / not working">UPS off / not working</span></label>
+            </div>
+            <div class="err" id="err-upsMode" data-i18n="Select the running mode observed.">Select the running mode observed.</div>
+          </div>
+
+          <h3 data-i18n="Output readings">Output readings</h3>
+          <div class="grid three">
+            <div class="f phase-r"><label for="outVoltR" data-i18n="Output voltage R (V)">Output voltage R (V)</label><input type="number" id="outVoltR" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f phase-y"><label for="outVoltY" data-i18n="Output voltage Y (V)">Output voltage Y (V)</label><input type="number" id="outVoltY" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f phase-b"><label for="outVoltB" data-i18n="Output voltage B (V)">Output voltage B (V)</label><input type="number" id="outVoltB" data-save inputmode="decimal" min="0" step="any"></div>
+          </div>
+          <div class="grid three" style="margin-top:11px">
+            <div class="f phase-r"><label for="loadPctR" data-i18n="Load on UPS (%) (R)">Load on UPS (%) (R)</label><input type="number" id="loadPctR" data-save inputmode="decimal" min="0" max="200" step="any"></div>
+            <div class="f phase-y"><label for="loadPctY" data-i18n="Load on UPS (%) (Y)">Load on UPS (%) (Y)</label><input type="number" id="loadPctY" data-save inputmode="decimal" min="0" max="200" step="any"></div>
+            <div class="f phase-b"><label for="loadPctB" data-i18n="Load on UPS (%) (B)">Load on UPS (%) (B)</label><input type="number" id="loadPctB" data-save inputmode="decimal" min="0" max="200" step="any"></div>
+          </div>
+          <div class="grid three" style="margin-top:11px">
+            <div class="f"><label for="outFreq" data-i18n="Output frequency (Hz)">Output frequency (Hz)</label><input type="number" id="outFreq" data-save inputmode="decimal" min="0" step="any"></div>
+          </div>
+
+          <h3 data-i18n="Alarms and faults">Alarms and faults</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="Any alarm or fault shown on the UPS display">Any alarm or fault shown on the UPS display</span>
+            <div class="opts" id="alarmPresent">
+              <label class="opt"><input type="radio" name="alarmPresent" value="No"><span data-i18n="No">No</span></label>
+              <label class="opt"><input type="radio" name="alarmPresent" value="Yes"><span data-i18n="Yes">Yes</span></label>
+            </div>
+            <div class="err" id="err-alarmPresent" data-i18n="Answer whether an alarm or fault is showing.">Answer whether an alarm or fault is showing.</div>
+          </div>
+          <div class="f" id="alarmTextWrap" style="display:none;margin-top:11px">
+            <label for="alarmText" data-i18n="Alarm / fault shown">Alarm / fault shown</label>
+            <input type="text" id="alarmText" data-save placeholder="e.g. Battery low, Fan fail, Overload" data-i18n-ph="e.g. Battery low, Fan fail, Overload">
+          </div>
+
+          <h3 data-i18n="UPS photographs">UPS photographs</h3>
+          <div class="photos" data-photo="ups" data-label="UPS unit and display"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BATTERY ============ -->
+    <section class="sec" id="sec-battery" data-sec="battery">
+      <div class="card">
+        <h2 data-i18n="Battery bank details">Battery bank details</h2>
+        <div class="cbody">
+          <div class="f">
+            <span class="lab req" data-i18n="Battery type / chemistry">Battery type / chemistry</span>
+            <div class="opts" id="battType">
+              <label class="opt"><input type="radio" name="battType" value="VRLA"><span data-i18n="VRLA">VRLA</span></label>
+              <label class="opt"><input type="radio" name="battType" value="Li-ion LFP"><span data-i18n="Li-ion LFP">Li-ion LFP</span></label>
+              <label class="opt"><input type="radio" name="battType" value="Li-ion NMC"><span data-i18n="Li-ion NMC">Li-ion NMC</span></label>
+            </div>
+            <div class="err" id="err-battType" data-i18n="Select the battery type.">Select the battery type.</div>
+            <p class="hint" data-i18n="For a VRLA bank the cell-level and BMS lines on the next page are marked Not applicable automatically.">For a VRLA bank the cell-level and BMS lines on the next page are marked Not applicable automatically.</p>
+          </div>
+
+          <div class="grid two" style="margin-top:13px">
+            <div class="f"><label for="battMake" data-i18n="Battery make">Battery make</label><input type="text" id="battMake" data-save autocomplete="off"></div>
+            <div class="f"><label for="battModel" data-i18n="Battery model">Battery model</label><input type="text" id="battModel" data-save autocomplete="off"></div>
+          </div>
+
+          <div class="grid three" style="margin-top:11px">
+            <div class="f"><label for="battAh" data-i18n="Capacity per module / pack (Ah)">Capacity per module / pack (Ah)</label><input type="number" id="battAh" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f"><label for="battQty" data-i18n="Total modules / packs">Total modules / packs</label><input type="number" id="battQty" data-save inputmode="numeric" min="0" step="1"></div>
+            <div class="f"><label for="battConfig" data-i18n="Configuration">Configuration</label><input type="text" id="battConfig" data-save autocomplete="off" placeholder="e.g. 4 in series, 2 strings"></div>
+          </div>
+
+          <div class="grid three" style="margin-top:11px">
+            <div class="f"><label for="battNominalV" data-i18n="Bank nominal voltage (V DC)">Bank nominal voltage (V DC)</label><input type="number" id="battNominalV" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f"><label for="battBankAh" data-i18n="Bank capacity (Ah)">Bank capacity (Ah)</label><input type="number" id="battBankAh" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f"><label for="battBankKwh" data-i18n="Bank capacity (kWh)">Bank capacity (kWh)</label><input type="number" id="battBankKwh" data-save inputmode="decimal" min="0" step="any">
+              <p class="hint" id="kwhNote" style="margin:6px 0 0;display:none"></p></div>
+          </div>
+
+          <div class="grid two" style="margin-top:11px">
+            <div class="f"><label for="bmsVersion" data-i18n="BMS software / version">BMS software / version</label><input type="text" id="bmsVersion" data-save autocomplete="off"></div>
+            <div class="f"><label for="battInstallDate" data-i18n="Battery installation date">Battery installation date</label><input type="date" id="battInstallDate" data-save></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Battery physical inspection">Battery physical inspection</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Mark each line OK, Not OK or not applicable. A Not OK asks for a short remark — a finding with no description cannot be acted on at the office.">Mark each line OK, Not OK or not applicable. A Not OK asks for a short remark — a finding with no description cannot be acted on at the office.</p>
+          <div class="inspgrid" id="physicalList"></div>
+          <div class="err" id="err-inspPhysical" data-i18n="Mark every inspection line before moving on.">Mark every inspection line before moving on.</div>
+          <div class="tiles" id="physicalTiles"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Battery photographs">Battery photographs</h2>
+        <div class="cbody">
+          <div class="photos" data-photo="battery"></div>
+          <div class="err" id="err-photo-battery" data-i18n="At least one photograph is required here.">At least one photograph is required here.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-bms" data-sec="bms">
+      <div class="card">
+        <h2 data-i18n="Battery electrical and BMS parameters">Battery electrical and BMS parameters</h2>
+        <div class="cbody">
+          <h3 data-i18n="Bank readings">Bank readings</h3>
+          <div class="grid three">
+            <div class="f"><label class="req" for="battBankV" data-i18n="Total battery bank voltage (V DC)">Total battery bank voltage (V DC)</label><input type="number" id="battBankV" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f"><label for="battChargeA" data-i18n="Charging current (A)">Charging current (A)</label><input type="number" id="battChargeA" data-save inputmode="decimal" step="any"></div>
+            <div class="f"><label for="battDischargeA" data-i18n="Discharging current (A)">Discharging current (A)</label><input type="number" id="battDischargeA" data-save inputmode="decimal" step="any"></div>
+          </div>
+
+          <div class="grid two" style="margin-top:11px">
+            <div class="f"><label for="battSoc" data-i18n="State of charge — SOC (%)">State of charge — SOC (%)</label><input type="number" id="battSoc" data-save inputmode="decimal" min="0" max="100" step="any"></div>
+            <div class="f"><label for="battSoh" data-i18n="State of health — SOH (%)">State of health — SOH (%)</label><input type="number" id="battSoh" data-save inputmode="decimal" min="0" max="100" step="any"></div>
+          </div>
+
+          <div id="cellWrap">
+            <h3 data-i18n="Cell level">Cell level</h3>
+            <div class="grid three">
+              <div class="f"><label for="cellVmax" data-i18n="Maximum cell voltage (V)">Maximum cell voltage (V)</label><input type="number" id="cellVmax" data-save inputmode="decimal" step="any"></div>
+              <div class="f"><label for="cellVmin" data-i18n="Minimum cell voltage (V)">Minimum cell voltage (V)</label><input type="number" id="cellVmin" data-save inputmode="decimal" step="any"></div>
+              <div class="f"><label for="cellVdiff" data-i18n="Cell voltage difference (mV)">Cell voltage difference (mV)</label><input type="number" id="cellVdiff" data-save inputmode="decimal" step="any" readonly>
+                <p class="hint" id="vdiffNote" style="margin:6px 0 0;display:none"></p></div>
+            </div>
+            <div class="grid two" style="margin-top:11px">
+              <div class="f"><label for="cellVdiffLimit" data-i18n="OEM limit for cell voltage difference (mV)">OEM limit for cell voltage difference (mV)</label><input type="number" id="cellVdiffLimit" data-save inputmode="decimal" step="any" placeholder="e.g. 50"></div>
+              <div class="f"><label for="cellTempLimit" data-i18n="OEM limit for cell temperature (°C)">OEM limit for cell temperature (°C)</label><input type="number" id="cellTempLimit" data-save inputmode="decimal" step="any" placeholder="e.g. 45"></div>
+            </div>
+          </div>
+
+          <h3 data-i18n="Temperatures">Temperatures</h3>
+          <div class="grid four">
+            <div class="f"><label for="cellTmax" data-i18n="Maximum cell temperature (°C)">Maximum cell temperature (°C)</label><input type="number" id="cellTmax" data-save inputmode="decimal" step="any">
+              <p class="hint" id="tmaxNote" style="margin:6px 0 0;display:none"></p></div>
+            <div class="f"><label for="cellTmin" data-i18n="Minimum cell temperature (°C)">Minimum cell temperature (°C)</label><input type="number" id="cellTmin" data-save inputmode="decimal" step="any"></div>
+            <div class="f"><label for="battTemp" data-i18n="Battery pack temperature (°C)">Battery pack temperature (°C)</label><input type="number" id="battTemp" data-save inputmode="decimal" step="any"></div>
+            <div class="f"><label for="ambientTemp" data-i18n="Ambient temperature (°C)">Ambient temperature (°C)</label><input type="number" id="ambientTemp" data-save inputmode="decimal" step="any"></div>
+          </div>
+
+          <div id="bmsWrap">
+            <h3 data-i18n="Battery management system">Battery management system</h3>
+            <div class="f">
+              <span class="lab req" data-i18n="BMS communication status">BMS communication status</span>
+              <div class="opts" id="bmsOk">
+                <label class="opt"><input type="radio" name="bmsOk" value="OK"><span data-i18n="OK">OK</span></label>
+                <label class="opt"><input type="radio" name="bmsOk" value="Fail"><span data-i18n="Fail">Fail</span></label>
+              </div>
+              <div class="err" id="err-bmsOk" data-i18n="Answer the BMS communication question.">Answer the BMS communication question.</div>
+            </div>
+            <div class="f" style="margin-top:11px">
+              <span class="lab req" data-i18n="BMS alarm / fault status">BMS alarm / fault status</span>
+              <div class="opts" id="bmsAlarm">
+                <label class="opt"><input type="radio" name="bmsAlarm" value="None"><span data-i18n="None">None</span></label>
+                <label class="opt"><input type="radio" name="bmsAlarm" value="Active"><span data-i18n="Active">Active</span></label>
+              </div>
+              <div class="err" id="err-bmsAlarm" data-i18n="Answer the BMS alarm question.">Answer the BMS alarm question.</div>
+            </div>
+            <div class="f" id="bmsAlarmTextWrap" style="display:none;margin-top:11px">
+              <label for="bmsAlarmText" data-i18n="List the active BMS alarms">List the active BMS alarms</label>
+              <textarea id="bmsAlarmText" data-save rows="2"></textarea>
+            </div>
+            <div class="grid two" style="margin-top:11px">
+              <div class="f"><span class="lab" data-i18n="Cell voltage balancing status">Cell voltage balancing status</span>
+                <div class="opts" id="cellBalance">
+                  <label class="opt"><input type="radio" name="cellBalance" value="Active"><span data-i18n="Active">Active</span></label>
+                  <label class="opt"><input type="radio" name="cellBalance" value="Idle"><span data-i18n="Idle">Idle</span></label>
+                  <label class="opt"><input type="radio" name="cellBalance" value="Fault"><span data-i18n="Fault">Fault</span></label>
+                </div>
+              </div>
+              <div class="f"><span class="lab" data-i18n="Battery pack communication status">Battery pack communication status</span>
+                <div class="opts" id="packComms">
+                  <label class="opt"><input type="radio" name="packComms" value="OK"><span data-i18n="OK">OK</span></label>
+                  <label class="opt"><input type="radio" name="packComms" value="Fail"><span data-i18n="Fail">Fail</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 data-i18n="Backup test">Backup test</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="Backup / discharge test carried out">Backup / discharge test carried out</span>
+            <div class="opts" id="backupTested">
+              <label class="opt"><input type="radio" name="backupTested" value="Yes"><span data-i18n="Yes">Yes</span></label>
+              <label class="opt"><input type="radio" name="backupTested" value="No"><span data-i18n="No">No</span></label>
+            </div>
+            <div class="err" id="err-backupTested" data-i18n="Answer whether the backup test was carried out.">Answer whether the backup test was carried out.</div>
+          </div>
+          <div class="grid two" id="backupWrap" style="display:none;margin-top:11px">
+            <div class="f"><label for="backupRated" data-i18n="Rated backup (minutes)">Rated backup (minutes)</label>
+              <input type="number" id="backupRated" data-save inputmode="decimal" min="0" step="any" readonly>
+              <p class="hint" data-i18n="Taken from the UPS capacity in the site master.">Taken from the UPS capacity in the site master.</p></div>
+            <div class="f"><label for="backupActual" data-i18n="Backup achieved (minutes)">Backup achieved (minutes)</label>
+              <input type="number" id="backupActual" data-save inputmode="decimal" min="0" step="any">
+              <p class="hint" id="backupVerdict" style="margin:6px 0 0;display:none"></p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Pack-wise readings">Pack-wise readings</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="One row per pack or module. Add as many as the bank has.">One row per pack or module. Add as many as the bank has.</p>
+          <div id="packRows"></div>
+          <div class="packbar">
+            <button type="button" class="btn ghost" id="btnAddPack" data-i18n="Add a pack">Add a pack</button>
+            <span class="packsum" id="packSummary"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Battery safety and protection">Battery safety and protection</h2>
+        <div class="cbody">
+          <div class="inspgrid" id="safetyList"></div>
+          <div class="err" id="err-inspSafety" data-i18n="Mark every inspection line before moving on.">Mark every inspection line before moving on.</div>
+          <div class="tiles" id="safetyTiles"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="BMS screen photographs">BMS screen photographs</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="A photograph of the BMS screen showing the readings above.">A photograph of the BMS screen showing the readings above.</p>
+          <div class="photos" data-photo="bms"></div>
+          <div class="err" id="err-photo-bms" data-i18n="At least one photograph is required here.">At least one photograph is required here.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PM ACTIVITIES ============ -->
+    <section class="sec" id="sec-pmwork" data-sec="pmwork">
+      <div class="card">
+        <h2 data-i18n="Preventive maintenance activities">Preventive maintenance activities</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Mark each activity as carried out, not carried out, or not applicable at this site. Tasks marked with a dot are essential — leaving one undone is raised on the report.">Mark each activity as carried out, not carried out, or not applicable at this site. Tasks marked with a dot are essential — leaving one undone is raised on the report.</p>
+
+          <div class="pbtns" style="margin-bottom:13px">
+            <button type="button" class="pbtn alt" id="btnAllDone" data-i18n="Mark all as done">Mark all as done</button>
+            <button type="button" class="pbtn alt" id="btnClearTasks" data-i18n="Clear all marks">Clear all marks</button>
+          </div>
+
+          <div class="err" id="err-pmTasks" data-i18n="Mark every activity before moving on.">Mark every activity before moving on.</div>
+
+          <div id="taskList"></div>
+
+          <div class="totals" style="margin-top:13px">
+            <div><span data-i18n="Done">Done</span><strong class="num" id="tileTaskDone">0</strong></div>
+            <div><span data-i18n="Not done">Not done</span><strong class="num" id="tileTaskNot">0</strong></div>
+            <div><span data-i18n="Not applicable">Not applicable</span><strong class="num" id="tileTaskNa">0</strong></div>
+            <div><span data-i18n="Completion">Completion</span><strong class="num" id="tileTaskPct">0%</strong></div>
+          </div>
+
+          <h3 data-i18n="Activity photographs">Activity photographs</h3>
+          <div class="photos" data-photo="pmwork" data-label="Maintenance activity"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SAFETY ============ -->
+    <section class="sec" id="sec-safety" data-sec="safety">
+      <div class="card">
+        <h2 data-i18n="Space and safety check for lithium battery">Space and safety check for lithium battery</h2>
+        <div class="cbody">
+          <h3 data-i18n="Branch floor">Branch floor</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="Branch located at which floor">Branch located at which floor</span>
+            <div class="opts" id="branchFloor">
+              <label class="opt"><input type="radio" name="branchFloor" value="Ground Floor"><span data-i18n="Ground floor">Ground floor</span></label>
+              <label class="opt"><input type="radio" name="branchFloor" value="1st Floor"><span data-i18n="1st floor">1st floor</span></label>
+              <label class="opt"><input type="radio" name="branchFloor" value="2nd Floor"><span data-i18n="2nd floor">2nd floor</span></label>
+              <label class="opt"><input type="radio" name="branchFloor" value="3rd Floor"><span data-i18n="3rd floor">3rd floor</span></label>
+              <label class="opt"><input type="radio" name="branchFloor" value="Other"><span data-i18n="Other">Other</span></label>
+            </div>
+            <div class="err" id="err-branchFloor" data-i18n="Select the branch floor.">Select the branch floor.</div>
+            <div id="branchFloorOtherWrap" style="display:none;margin-top:9px">
+              <label for="branchFloorOther" data-i18n="Specify floor">Specify floor</label>
+              <input type="text" id="branchFloorOther" data-save placeholder="e.g. 4th floor / basement" data-i18n-ph="e.g. 4th floor / basement">
+            </div>
+          </div>
+
+          <h3 data-i18n="UPS room condition">UPS room condition</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="Ventilation condition at UPS room">Ventilation condition at UPS room</span>
+            <div class="opts" id="ventilation">
+              <label class="opt"><input type="radio" name="ventilation" value="Good"><span data-i18n="Good">Good</span></label>
+              <label class="opt"><input type="radio" name="ventilation" value="Average"><span data-i18n="Average">Average</span></label>
+              <label class="opt"><input type="radio" name="ventilation" value="Poor"><span data-i18n="Poor">Poor</span></label>
+            </div>
+            <div class="err" id="err-ventilation" data-i18n="Select the ventilation condition.">Select the ventilation condition.</div>
+          </div>
+          <div class="f" style="margin-top:11px">
+            <span class="lab req" data-i18n="AC availability at UPS room">AC availability at UPS room</span>
+            <div class="opts" id="acAvailable">
+              <label class="opt"><input type="radio" name="acAvailable" value="Available"><span data-i18n="Available">Available</span></label>
+              <label class="opt"><input type="radio" name="acAvailable" value="Not Available"><span data-i18n="Not available">Not available</span></label>
+            </div>
+            <div class="err" id="err-acAvailable" data-i18n="Answer the AC availability question.">Answer the AC availability question.</div>
+          </div>
+          <div class="f" style="margin-top:11px">
+            <span class="lab req" data-i18n="AC working condition">AC working condition</span>
+            <div class="opts" id="acWorking">
+              <label class="opt"><input type="radio" name="acWorking" value="Working"><span data-i18n="Working">Working</span></label>
+              <label class="opt"><input type="radio" name="acWorking" value="Not Working"><span data-i18n="Not working">Not working</span></label>
+              <label class="opt"><input type="radio" name="acWorking" value="N/A"><span data-i18n="N/A">N/A</span></label>
+              <label class="opt"><input type="radio" name="acWorking" value="Not Applicable"><span data-i18n="Not applicable">Not applicable</span></label>
+            </div>
+            <div class="err" id="err-acWorking" data-i18n="Answer the AC working condition question.">Answer the AC working condition question.</div>
+          </div>
+          <div class="f" style="margin-top:11px">
+            <span class="lab req" data-i18n="Water leakage observed at UPS room">Water leakage observed at UPS room</span>
+            <div class="opts" id="waterLeakage">
+              <label class="opt"><input type="radio" name="waterLeakage" value="Yes"><span data-i18n="Yes">Yes</span></label>
+              <label class="opt"><input type="radio" name="waterLeakage" value="No"><span data-i18n="No">No</span></label>
+            </div>
+            <div class="err" id="err-waterLeakage" data-i18n="Answer the water leakage question.">Answer the water leakage question.</div>
+          </div>
+          <div class="f" style="margin-top:11px">
+            <span class="lab req" data-i18n="Fire extinguisher available at UPS room">Fire extinguisher available at UPS room</span>
+            <div class="opts" id="fireExtinguisher">
+              <label class="opt"><input type="radio" name="fireExtinguisher" value="Yes"><span data-i18n="Yes">Yes</span></label>
+              <label class="opt"><input type="radio" name="fireExtinguisher" value="No"><span data-i18n="No">No</span></label>
+            </div>
+            <div class="err" id="err-fireExtinguisher" data-i18n="Answer the fire extinguisher question.">Answer the fire extinguisher question.</div>
+          </div>
+          <div class="f" style="margin-top:11px">
+            <span class="lab req" data-i18n="Fire extinguisher refill date valid">Fire extinguisher refill date valid</span>
+            <div class="opts" id="fireValid">
+              <label class="opt"><input type="radio" name="fireValid" value="Valid"><span data-i18n="Valid">Valid</span></label>
+              <label class="opt"><input type="radio" name="fireValid" value="Expired"><span data-i18n="Expired">Expired</span></label>
+              <label class="opt"><input type="radio" name="fireValid" value="Not Applicable"><span data-i18n="Not applicable">Not applicable</span></label>
+            </div>
+            <div class="err" id="err-fireValid" data-i18n="Answer the fire extinguisher validity question.">Answer the fire extinguisher validity question.</div>
+          </div>
+          <div class="f" style="margin-top:11px">
+            <span class="lab req" data-i18n="UPS room housekeeping">UPS room housekeeping</span>
+            <div class="opts" id="housekeeping">
+              <label class="opt"><input type="radio" name="housekeeping" value="Clean"><span data-i18n="Clean">Clean</span></label>
+              <label class="opt"><input type="radio" name="housekeeping" value="Dusty"><span data-i18n="Dusty">Dusty</span></label>
+              <label class="opt"><input type="radio" name="housekeeping" value="Cluttered"><span data-i18n="Cluttered">Cluttered</span></label>
+            </div>
+            <div class="err" id="err-housekeeping" data-i18n="Answer the housekeeping question.">Answer the housekeeping question.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Space and safety photographs">Space and safety photographs</h2>
+        <div class="cbody">
+          <div class="photos" data-photo="safety" data-label="Space and safety"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ POWER ============ -->
+    <section class="sec" id="sec-power" data-sec="power">
+      <div class="card">
+        <h2 data-i18n="Power input">Power input</h2>
+        <div class="cbody">
+          <h3 data-i18n="EB input voltage">EB input voltage</h3>
+          <div class="grid three">
+            <div class="f phase-r"><label for="voltR" class="req" data-i18n="R phase voltage (V)">R phase voltage (V)</label><input type="number" id="voltR" data-save inputmode="decimal" min="0" step="any"><div class="err" id="err-voltR" data-i18n="Enter the R phase voltage.">Enter the R phase voltage.</div></div>
+            <div class="f phase-y"><label for="voltY" class="req" data-i18n="Y phase voltage (V)">Y phase voltage (V)</label><input type="number" id="voltY" data-save inputmode="decimal" min="0" step="any"><div class="err" id="err-voltY" data-i18n="Enter the Y phase voltage.">Enter the Y phase voltage.</div></div>
+            <div class="f phase-b"><label for="voltB" class="req" data-i18n="B phase voltage (V)">B phase voltage (V)</label><input type="number" id="voltB" data-save inputmode="decimal" min="0" step="any"><div class="err" id="err-voltB" data-i18n="Enter the B phase voltage.">Enter the B phase voltage.</div></div>
+          </div>
+
+          <h3 data-i18n="Load per phase">Load per phase</h3>
+          <div class="grid three">
+            <div class="f phase-r"><label for="load1" data-i18n="Load on 1st phase (A)">Load on 1st phase (A)</label><input type="number" id="load1" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f phase-y"><label for="load2" data-i18n="Load on 2nd phase (A)">Load on 2nd phase (A)</label><input type="number" id="load2" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f phase-b"><label for="load3" data-i18n="Load on 3rd phase (A)">Load on 3rd phase (A)</label><input type="number" id="load3" data-save inputmode="decimal" min="0" step="any"></div>
+          </div>
+
+          <h3 data-i18n="Earthing">Earthing</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="Earthing available">Earthing available</span>
+            <div class="opts" id="earthAvailable">
+              <label class="opt"><input type="radio" name="earthAvailable" value="Yes"><span data-i18n="Yes">Yes</span></label>
+              <label class="opt"><input type="radio" name="earthAvailable" value="No"><span data-i18n="No">No</span></label>
+            </div>
+            <div class="err" id="err-earthAvailable" data-i18n="Answer whether earthing is available.">Answer whether earthing is available.</div>
+          </div>
+          <div class="grid two" style="margin-top:11px">
+            <div class="f phase-e">
+              <label for="earthVoltage" data-i18n="Earthing voltage — neutral to earth (V)">Earthing voltage — neutral to earth (V)</label>
+              <input type="number" id="earthVoltage" data-save inputmode="decimal" min="0" step="any">
+              <p class="hint" id="earthNote" style="display:none;margin-top:7px" data-i18n="Earthing is not available at this site, so the earthing voltage stays not applicable. This is flagged under site issues.">Earthing is not available at this site, so the earthing voltage stays not applicable. This is flagged under site issues.</p>
+              <div id="earthVerdict" style="margin-top:9px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WIRE & MCCB ============ -->
+    <section class="sec" id="sec-wire" data-sec="wire">
+      <div class="card">
+        <h2 data-i18n="Wire and MCCB found at site">Wire and MCCB found at site</h2>
+        <div class="cbody">
+          <h3 data-i18n="Input cable">Input cable</h3>
+          <div class="f"><label class="req" for="inCableSize" data-i18n="Input cable size (Sq mm)">Input cable size (Sq mm)</label><input type="number" id="inCableSize" data-save inputmode="decimal" min="0" step="any"></div>
+
+          <h3 data-i18n="Output cable">Output cable</h3>
+          <div class="f"><label class="req" for="outCableSize" data-i18n="Output cable size (Sq mm)">Output cable size (Sq mm)</label><input type="number" id="outCableSize" data-save inputmode="decimal" min="0" step="any"></div>
+
+          <h3 data-i18n="Earthing cable">Earthing cable</h3>
+          <div class="f"><label class="req" for="earthCableSize" data-i18n="Earthing cable size (Sq mm)">Earthing cable size (Sq mm)</label><input type="number" id="earthCableSize" data-save inputmode="decimal" min="0" step="any"></div>
+          <div class="f"><label class="req" for="battDcCableSize" data-i18n="Battery DC cable size (Sq mm)">Battery DC cable size (Sq mm)</label><input type="number" id="battDcCableSize" data-save inputmode="decimal" min="0" step="any"></div>
+          <div class="f"><label class="req" for="battDcBreaker" data-i18n="Battery DC breaker / isolator (A)">Battery DC breaker / isolator (A)</label><input type="number" id="battDcBreaker" data-save inputmode="decimal" min="0" step="any"></div>
+
+          <h3 data-i18n="Input MCCB">Input MCCB</h3>
+          <div class="grid two">
+            <div class="f"><label class="req" for="inMccbRating" data-i18n="Input MCCB rating (A)">Input MCCB rating (A)</label><input type="number" id="inMccbRating" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f"><span class="lab" data-i18n="Input MCCB type">Input MCCB type</span>
+              <div class="opts" id="inMccbType">
+                <label class="opt"><input type="radio" name="inMccbType" value="Single Pole"><span data-i18n="Single pole">Single pole</span></label>
+                <label class="opt"><input type="radio" name="inMccbType" value="Three Pole"><span data-i18n="Three pole">Three pole</span></label>
+              </div>
+            </div>
+          </div>
+
+          <h3 data-i18n="Output MCCB">Output MCCB</h3>
+          <div class="grid two">
+            <div class="f"><label class="req" for="outMccbRating" data-i18n="Output MCCB rating (A)">Output MCCB rating (A)</label><input type="number" id="outMccbRating" data-save inputmode="decimal" min="0" step="any"></div>
+            <div class="f"><span class="lab" data-i18n="Output MCCB type">Output MCCB type</span>
+              <div class="opts" id="outMccbType">
+                <label class="opt"><input type="radio" name="outMccbType" value="Single Pole"><span data-i18n="Single pole">Single pole</span></label>
+                <label class="opt"><input type="radio" name="outMccbType" value="Three Pole"><span data-i18n="Three pole">Three pole</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Engineering recommendation">Engineering recommendation</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Matched automatically from the UPS capacity in the Site Master against the Line Diagram master. Read-only.">Matched automatically from the UPS capacity in the Site Master against the Line Diagram master. Read-only.</p>
+          <div id="recoBox"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Actual against recommended">Actual against recommended</h2>
+        <div class="cbody">
+          <div class="twrap"><table id="cmpTable">
+            <thead><tr><th style="min-width:118px" data-i18n="Item">Item</th><th data-i18n="Actual site condition">Actual site condition</th><th data-i18n="Recommended">Recommended</th><th style="min-width:140px" data-i18n="Status">Status</th></tr></thead>
+            <tbody id="cmpBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Wire and MCCB photographs">Wire and MCCB photographs</h2>
+        <div class="cbody">
+          <div class="photos" data-photo="wire" data-label="Wire and MCCB"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOAD ============ -->
+    <section class="sec" id="sec-load" data-sec="load">
+      <div class="card">
+        <h2 data-i18n="Total load calculation — Aadhaar centre">Total load calculation — Aadhaar centre</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Enter the count of each item at the centre and how many are connected to the UPS. Watts are pre-filled from the standard list and can be corrected on site. Shaded figures calculate automatically.">Enter the count of each item at the centre and how many are connected to the UPS. Watts are pre-filled from the standard list and can be corrected on site. Shaded figures calculate automatically.</p>
+
+          <label class="opt" style="margin-bottom:13px">
+            <input type="checkbox" id="loadNotAvailable">
+            <span data-i18n="Details are not available at this centre">Details are not available at this centre</span>
+          </label>
+          <div class="err" id="err-load" data-i18n="Check the highlighted rows. Counts cannot be negative, and units on UPS cannot exceed the count.">Check the highlighted rows. Counts cannot be negative, and units on UPS cannot exceed the count.</div>
+
+          <div id="loadWrap">
+            <div class="twrap loadwrap">
+              <table id="loadTable">
+                <thead>
+                  <tr>
+                    <th style="min-width:210px" data-i18n="Electrical equipment">Electrical equipment</th>
+                    <th style="width:80px" data-i18n="Count">Count</th>
+                    <th style="width:104px" data-i18n="Watts">Watts</th>
+                    <th style="width:104px" data-i18n="Count on UPS">Count on UPS</th>
+                    <th style="width:100px" data-i18n="Load (W)">Load (W)</th>
+                    <th style="width:112px" data-i18n="Load on UPS (W)">Load on UPS (W)</th>
+                    <th style="width:78px" data-i18n="Critical">Critical</th>
+                    <th style="min-width:120px" data-i18n="Remarks">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="loadBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4" data-i18n="Total load (W)">Total load (W)</td>
+                    <td class="calc" id="sumLoadW">0</td>
+                    <td class="calc" id="sumUpsW">0</td>
+                    <td colspan="2"></td>
+                  </tr>
+                  <tr>
+                    <td colspan="4" data-i18n="Total load (kW)">Total load (kW)</td>
+                    <td class="calc" id="sumLoadKW">0.000</td>
+                    <td class="calc" id="sumUpsKW">0.000</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="totals">
+              <div><span data-i18n="Total connected load">Total connected load</span><strong class="num" id="tileLoad">0 W · 0.000 kW</strong></div>
+              <div><span data-i18n="Total load on UPS">Total load on UPS</span><strong class="num" id="tileUps">0 W · 0.000 kW</strong></div>
+              <div><span data-i18n="Critical load on UPS">Critical load on UPS</span><strong class="num" id="tileCrit">0 W · 0.000 kW</strong></div>
+              <div><span data-i18n="UPS capacity at site">UPS capacity at site</span><strong class="num" id="tileCap">—</strong></div>
+            </div>
+            <div id="loadVerdict" style="margin-top:11px"></div>
+          </div>
+
+          <div id="loadNAnote" class="err show" style="display:none;background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)" data-i18n="Load details are marked not available. The report will record this instead of a load table.">
+            Load details are marked not available. The report will record this instead of a load table.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REVIEW ============ -->
+    <section class="sec" id="sec-review" data-sec="review">
+      <div class="card">
+        <h2 data-i18n="Checklist completion">Checklist completion</h2>
+        <div class="cbody">
+          <div class="bigpct"><strong class="num" id="pctBig">0%</strong><span data-i18n="complete">complete</span></div>
+          <ul class="track" id="tracker"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Overall UPS status">Overall UPS status</h2>
+        <div class="cbody">
+          <div class="f">
+            <span class="lab req" data-i18n="UPS system status after this visit">UPS system status after this visit</span>
+            <div class="opts stack" id="upsStatus">
+              <label class="opt"><input type="radio" name="upsStatus" value="Healthy"><span data-i18n="Healthy — no action required">Healthy — no action required</span></label>
+              <label class="opt"><input type="radio" name="upsStatus" value="Attention Required"><span data-i18n="Attention required — monitor or plan a repair">Attention required — monitor or plan a repair</span></label>
+              <label class="opt"><input type="radio" name="upsStatus" value="Critical"><span data-i18n="Critical — immediate action needed">Critical — immediate action needed</span></label>
+            </div>
+            <div class="err" id="err-upsStatus" data-i18n="Select the overall UPS status.">Select the overall UPS status.</div>
+          </div>
+
+          <div class="f" style="margin-top:13px">
+            <span class="lab req" data-i18n="Battery bank condition">Battery bank condition</span>
+            <div class="opts stack" id="battStatus">
+              <label class="opt"><input type="radio" name="battStatus" value="Healthy"><span data-i18n="Healthy">Healthy</span></label>
+              <label class="opt"><input type="radio" name="battStatus" value="Warning"><span data-i18n="Warning">Warning</span></label>
+              <label class="opt"><input type="radio" name="battStatus" value="Critical"><span data-i18n="Critical">Critical</span></label>
+            </div>
+            <div class="err" id="err-battStatus" data-i18n="Select the battery bank condition.">Select the battery bank condition.</div>
+          </div>
+
+          <h3 data-i18n="Battery summary">Battery summary</h3>
+          <ul class="track" id="battSummary"></ul>
+
+          <div class="f" style="margin-top:13px">
+            <label for="nextPmDate" data-i18n="Next PM due date">Next PM due date</label>
+            <input type="date" id="nextPmDate" data-save>
+          </div>
+
+          <h3 data-i18n="Spares and follow-up">Spares and follow-up</h3>
+          <div class="f">
+            <span class="lab req" data-i18n="Any spare or replacement required">Any spare or replacement required</span>
+            <div class="opts" id="spareRequired">
+              <label class="opt"><input type="radio" name="spareRequired" value="No"><span data-i18n="No">No</span></label>
+              <label class="opt"><input type="radio" name="spareRequired" value="Yes"><span data-i18n="Yes">Yes</span></label>
+            </div>
+            <div class="err" id="err-spareRequired" data-i18n="Answer whether a spare is required.">Answer whether a spare is required.</div>
+          </div>
+          <div class="f" id="spareWrap" style="display:none;margin-top:11px">
+            <label for="spareDetails" data-i18n="Spare / replacement details">Spare / replacement details</label>
+            <textarea id="spareDetails" data-save placeholder="Part name, quantity and why it is needed." data-i18n-ph="Part name, quantity and why it is needed."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Photographs">Photographs</h2>
+        <div class="cbody"><ul class="track" id="photoSummary"></ul></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Observations and attention required">Observations and attention required</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Raised from the answers recorded above. They are flags for the office, not a safety clearance.">Raised from the answers recorded above. They are flags for the office, not a safety clearance.</p>
+          <ul class="issues" id="issueList"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="Remarks">Remarks</h2>
+        <div class="cbody">
+          <div class="f"><label for="remarkEngineer" data-i18n="Engineer observations / site remarks">Engineer observations / site remarks</label>
+            <textarea id="remarkEngineer" data-save placeholder="What the office needs to know about this site." data-i18n-ph="What the office needs to know about this site."></textarea></div>
+          <div class="f" style="margin-top:13px"><label for="remarkCustomer" data-i18n="Customer / site representative remarks">Customer / site representative remarks</label>
+            <textarea id="remarkCustomer" data-save placeholder="Recorded as stated by the site representative." data-i18n-ph="Recorded as stated by the site representative."></textarea></div>
+        </div>
+      </div>
+
+      <div class="card" id="submittedCard" style="display:none">
+        <h2 data-i18n="Submitted">Submitted</h2>
+        <div class="cbody">
+          <div class="done-screen">
+            <div class="big">✓</div>
+            <h4 data-i18n="PM checklist submitted successfully">PM checklist submitted successfully</h4>
+            <p class="hint" data-i18n="Keep this PM ID for reference.">Keep this PM ID for reference.</p>
+            <div class="sid" id="doneSurveyId">—</div>
+            <div class="mbtns">
+              <button type="button" class="prim" id="btnViewReport" data-i18n="View PM report">View PM report</button>
+              <button type="button" id="btnExportDone" data-i18n="Export data (CSV)">Export data (CSV)</button>
+              <button type="button" id="btnNewSurvey2" data-i18n="Start new checklist">Start new checklist</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <div id="minePanel" style="display:none">
+      <div class="card">
+        <h2 id="mineTitle" data-i18n="PM visits completed">PM visits completed</h2>
+        <div class="cbody">
+          <div class="minehead">
+            <span class="big" id="mineBig">0</span>
+            <span class="lab" id="mineScopeLine" data-i18n="submitted from this device">submitted from this device</span>
+          </div>
+          <p class="hint" data-i18n="Open any visit to see its details, print it or export the data. Visits stay on this device until the backend is connected.">Open any visit to see its details, print it or export the data. Visits stay on this device until the backend is connected.</p>
+          <p class="hint" id="syncLine" style="display:none;margin:0 0 10px"></p>
+          <p class="hint" id="remoteLine" style="display:none;margin:0 0 10px"></p>
+          <div class="pbtns" style="margin-top:6px">
+            <button type="button" class="pbtn" id="btnSyncNow" style="display:none"></button>
+            <button type="button" class="pbtn alt" id="btnFetchAll" style="display:none">Load all PM visits from SharePoint</button>
+            <button type="button" class="pbtn alt" id="btnMineExportAll" data-i18n="Export all visits">Export all visits</button>
+            <button type="button" class="pbtn alt" id="btnDiag" data-i18n="Diagnostics">Diagnostics</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="diagCard" style="display:none">
+        <h2 data-i18n="Diagnostics">Diagnostics</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="If a checklist is missing, this tells you where it stopped.">If a checklist is missing, this tells you where it stopped.</p>
+          <div class="diag" id="diagBox"></div>
+          <div class="pbtns" style="margin-top:12px">
+            <button type="button" class="pbtn alt" id="btnFlushCache" data-i18n="Clear cached app and reload">Clear cached app and reload</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="mineFilterCard">
+        <h2 data-i18n="Filter visits">Filter visits</h2>
+        <div class="cbody">
+          <div class="dashbar mfilters">
+            <label class="mf"><span data-i18n="From">From</span><input type="date" id="mfFrom"></label>
+            <label class="mf"><span data-i18n="To">To</span><input type="date" id="mfTo"></label>
+            <label class="mf"><span data-i18n="UPS status">UPS status</span><select id="mfStatus"></select></label>
+            <label class="mf"><span data-i18n="Battery bank">Battery bank</span><select id="mfBattery"></select></label>
+            <label class="mf" id="mfStateWrap"><span data-i18n="State">State</span><select id="mfState"></select></label>
+            <label class="mf"><span data-i18n="Site">Site</span><input type="text" id="mfSite" autocomplete="off" placeholder="Site code or name" data-i18n-ph="Site code or name"></label>
+          </div>
+          <label class="mfcheck"><input type="checkbox" id="mfIssues"> <span data-i18n="Only visits with observations">Only visits with observations</span></label>
+          <p class="hint" id="mfHint" data-i18n="Filters apply to the list and, when SharePoint is connected, to what is loaded from it — so older visits stay reachable as the list grows.">Filters apply to the list and, when SharePoint is connected, to what is loaded from it — so older visits stay reachable as the list grows.</p>
+          <p class="hint mferr" id="mfErr" style="display:none"></p>
+          <div class="pbtns">
+            <button type="button" class="pbtn" id="btnMfApply" data-i18n="Apply filters">Apply filters</button>
+            <button type="button" class="pbtn alt" id="btnMfClear" data-i18n="Clear filters">Clear filters</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="filterline" id="mineFilterLine" style="display:none"></p>
+      <div id="mineList"></div>
+    </div>
+
+    <div id="dashPanel" style="display:none">
+      <div class="card">
+        <h2 data-i18n="PM status by state">PM status by state</h2>
+        <div class="cbody">
+          <p class="hint" data-i18n="Every site under maintenance, against the visits received. Open a state to see which sites are done, which are pending and what was flagged.">Every site under maintenance, against the visits received. Open a state to see which sites are done, which are pending and what was flagged.</p>
+          <p class="filterline" id="dashFilterLine" style="display:none"></p>
+          <div class="kpis" id="dashKpis"></div>
+          <div class="dashbar">
+            <input type="text" id="dashSearch" placeholder="Search site, code, state or branch" data-i18n-ph="Search site, code, state or branch">
+            <select id="dashZone" aria-label="Zone"></select>
+            <select id="dashStatus" aria-label="Status"></select>
+          </div>
+          <div class="pbtns">
+            <button type="button" class="pbtn alt" id="btnDashLoad" style="display:none" data-i18n="Load all PM visits from SharePoint">Load all PM visits from SharePoint</button>
+            <button type="button" class="pbtn alt" id="btnDashExport" data-i18n="Export dashboard (CSV)">Export dashboard (CSV)</button>
+          </div>
+        </div>
+      </div>
+      <div id="dashList"></div>
+    </div>
+  </main>
+
+  <div class="bottomnav">
+    <button type="button" id="btnPrev" data-i18n="← Previous">← Previous</button>
+    <button type="button" id="btnSaveDraft" data-i18n="Save draft">Save draft</button>
+    <button type="button" id="btnNext" class="prim" data-i18n="Next →">Next →</button>
+    <button type="button" id="btnSubmit" class="submit" style="display:none" data-i18n="Submit checklist">Submit checklist</button>
+  </div>
+</div>
+
+<div id="reportView">
+  <div class="rtoolbar">
+    <button type="button" id="btnBackToSurvey" data-i18n="← Back">← Back</button>
+    <button type="button" id="btnPrint" class="prim" data-i18n="Print">Print</button>
+    <button type="button" id="btnPdf" data-i18n="Save as PDF">Save as PDF</button>
+    <button type="button" id="btnExportCsv" data-i18n="Export CSV">Export CSV</button>
+    <button type="button" id="btnExportJson" data-i18n="Export JSON">Export JSON</button>
+    <button type="button" id="btnExportAll" style="display:none" data-i18n="Export all visits">Export all visits</button>
+    <button type="button" id="btnNewSurvey" data-i18n="New PM visit">New PM visit</button>
+  </div>
+  <div class="rtabs" id="reportTabs">
+    <button type="button" data-tab="survey" aria-selected="true" data-i18n="PM Report">PM Report</button>
+    <button type="button" data-tab="load" aria-selected="false" data-i18n="Load Calculation Report">Load Calculation Report</button>
+  </div>
+  <div class="report" id="reportBody"></div>
+  <div class="report hidden" id="reportLoad"></div>
+</div>
+
+<div class="modal" id="draftModal"><div class="box">
+  <div class="mhead"><h3 data-i18n="Draft checklist found">Draft checklist found</h3></div>
+  <div class="mbody">
+    <p class="hint" id="draftInfo"></p>
+    <div class="mbtns">
+      <button type="button" class="prim" id="btnResume" data-i18n="Resume draft">Resume draft</button>
+      <button type="button" id="btnStartNew" data-i18n="Start new checklist">Start new checklist</button>
+      <button type="button" class="danger" id="btnDeleteDraft" data-i18n="Delete draft">Delete draft</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="clearModal"><div class="box">
+  <div class="mhead"><h3 data-i18n="Clear this page">Clear this page</h3></div>
+  <div class="mbody">
+    <p class="hint"><span data-i18n="Everything entered on this page will be emptied, including its photographs. The rest of the checklist is untouched.">Everything entered on this page will be emptied, including its photographs. The rest of the checklist is untouched.</span></p>
+    <p class="hint" style="font-weight:700;color:var(--navy)" id="clearWhat"></p>
+    <div class="mbtns">
+      <button type="button" id="btnClearCancel" data-i18n="Cancel">Cancel</button>
+      <button type="button" class="danger" id="btnClearConfirm" data-i18n="Clear this page">Clear this page</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="box">
+  <div class="mhead"><h3 data-i18n="Confirm checklist submission">Confirm checklist submission</h3></div>
+  <div class="mbody">
+    <p class="hint" data-i18n="Check the summary before submitting. Once submitted the checklist is locked.">Check the summary before submitting. Once submitted the checklist is locked.</p>
+    <div class="sum" id="confirmSum"></div>
+    <div class="mbtns">
+      <button type="button" id="btnCancelSubmit" data-i18n="Cancel">Cancel</button>
+      <button type="button" class="ok" id="btnConfirmSubmit" data-i18n="Submit checklist">Submit checklist</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" accept="image/*" multiple hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" multiple hidden>
+
+<script src="data/app-config.js"></script>
+<script src="data/brand-assets.js"></script>
+<script src="data/i18n-hi.js"></script>
+<script src="data/user-master.js"></script>
+<script src="data/load-master.js"></script>
+<script src="data/pm-task-master.js"></script>
+  <script src="data/pm-inspection-master.js"></script>
+<script src="data/pm-site-list.js"></script>
+<script src="data/line-diagram.js"></script>
+<script src="js/pm-app.js"></script>
+</body>
+</html>
