@@ -638,6 +638,8 @@ tfoot td.calc{background:#d5e6f3}
 .report .noissues{border:1px solid #bfe6d3;background:#eafbf3;color:#0a7d4f;padding:5px 9px;font-weight:700}
 .report .notavail{border:1px solid #f0dfb8;background:#fdf6e6;color:#6f4d0d;padding:6px 9px;font-weight:700}
 .report .rgrid > .panel > .notavail{border:0;margin:0}
+.report .rphoto-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rphoto-retry{min-height:36px;padding:0 14px;border:1px solid var(--blue);border-radius:var(--radius);background:var(--panel);color:var(--blue);font-weight:700}
 .report .sign{display:flex;gap:36px;margin-top:22px;break-inside:avoid}
 .report .sign div{flex:1;border-top:1px solid #0b2439;padding-top:4px;font-size:9px}
 .rfoot{margin-top:14px;border-top:1.5px solid var(--navy);padding-top:4px;font-size:8.5px;color:#5d7c93;
@@ -659,6 +661,7 @@ tfoot td.calc{background:#d5e6f3}
   body{background:#fff}
   .appbar,.stepper,.viewtabs,.bottomnav,.rtoolbar,.rtabs,#app,.toast,.modal,#loginView{display:none !important}
   .report.hidden{display:none !important}
+  .rphoto-retry{display:none !important}
   #reportView{display:block !important}
   .report{padding:0;max-width:none;font-size:9px;line-height:1.35}
   .report h3.rsec,.report table th,.report .strip,.report .panel h4,.report table tbody tr.grp td,

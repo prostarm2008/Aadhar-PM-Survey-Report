@@ -7,7 +7,7 @@
    are kept apart.
    ============================================================ */
 
-const APP_VERSION = 'PM-v3';
+const APP_VERSION = 'PM-v4';
 
 const CONFIG = {
   brand: 'ProstarM',
@@ -35,6 +35,11 @@ const CONFIG = {
   flowUrl: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.flowUrl) || '',
   listUrl: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.listUrl) || '',
   authUrl: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.authUrl) || '',
+  // Flow 3, GET — returns a visit's photographs from the PMVisitPhotos library,
+  // so a report opened on any device shows them, not only on the phone that
+  // took them. Empty means reports show only photos held on this device.
+  photoUrl: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.photoUrl) || '',
+  photoTimeoutMs: 100000,
   flowContentType: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.flowContentType) || 'text/plain;charset=UTF-8',
   flowTimeoutMs: 45000,
   // Resolution is unchanged: photoMaxPx is the same 1400px long edge as before,
@@ -2454,21 +2459,24 @@ function buildReport(payload) {
   const shortLabel = { site:'Site', ups:'UPS', battery:'Battery', bms:'BMS screen',
                        pmwork:'Activity', safety:'Safety', wire:'Wire & MCCB' };
   const seen = {};
-  const withImages = (d.photos || []).filter(p => p.dataUrl);
+  // Photos submitted from another phone arrive without their image bytes —
+  // those live in SharePoint. Fill them in from flow 3 when it is configured.
+  const photoIndex = withRemotePhotos(d);
+  const withImages = photoIndex.filter(p => p.dataUrl);
+  const missing = photoIndex.length - withImages.length;
+  if (missing) requestRemotePhotos(d.surveyId);
   const allPhotos = withImages.map(p => {
     seen[p.section] = (seen[p.section] || 0) + 1;
     return { p, tag: t(shortLabel[p.section] || p.section) + ' ' + seen[p.section] };
   });
-  const photoHtml = allPhotos.length
-    ? '<h3 class="rsec">' + esc(t('Photographs')) + '<span class="note">' + allPhotos.length + '</span></h3>' +
-      '<div class="rphotos">' + allPhotos.map(x =>
+  const photoHtml = photoIndex.length
+    ? '<h3 class="rsec">' + esc(t('Photographs')) + '<span class="note">' + photoIndex.length + '</span></h3>' +
+      (allPhotos.length ? '<div class="rphotos">' + allPhotos.map(x =>
         '<figure><img src="' + x.p.dataUrl + '" alt=""><figcaption><b>' + esc(x.tag) + '</b>' +
         (x.p.caption ? ' — ' + esc(x.p.caption) : '') + '<br>' +
-        esc(fmtDay(x.p.timestamp)) + '</figcaption></figure>').join('') + '</div>'
-    : ((d.photos || []).length
-        ? '<h3 class="rsec">' + esc(t('Photographs')) + '<span class="note">' + d.photos.length + '</span></h3>' +
-          '<div class="notavail">' + esc(t('Photographs were not kept on this device for this visit.')) + '</div>'
-        : '');
+        esc(fmtDay(x.p.timestamp)) + '</figcaption></figure>').join('') + '</div>' : '') +
+      (missing ? remotePhotoNote(d.surveyId, missing) : '')
+    : '';
 
   /* The maintenance work, listed out — this is the part a customer signs. */
   const tt = d.pmTaskTotals || {};
@@ -2588,6 +2596,95 @@ function mccbLine(o) {
   return (o.ratingAmp ? o.ratingAmp + ' A' : t('Not recorded')) +
          ' — ' + (o.type ? t(o.type) : t('Not recorded'));
 }
+
+/* ------------------------------------------------------------
+   Photographs from SharePoint
+   Flow 1 writes every photo to PMVisitPhotos/<PM ID>/ and keeps only
+   an index (section, file name, caption, time) in the Payload, so a
+   visit loaded from SharePoint has no image bytes. Flow 3 reads them
+   back for one visit at a time, applying the same role scope as the
+   list flow. They are held in memory only — never written to this
+   device's storage — so a branch office opening fifty reports does
+   not fill the phone.
+------------------------------------------------------------ */
+const remotePhotos = {};        // PM ID -> { state, photos, error, allowed }
+const photoKey = p => (p.section || '') + '|' + (p.fileName || '');
+
+function withRemotePhotos(d) {
+  const list = d.photos || [], r = remotePhotos[d.surveyId];
+  if (!r || !r.photos || !r.photos.length) return list;
+  const map = {};
+  r.photos.forEach(x => { map[photoKey(x)] = x.dataUrl; });
+  // copies, so the stored visit is never altered
+  return list.map(p => (p.dataUrl || !map[photoKey(p)]) ? p : Object.assign({}, p, { dataUrl: map[photoKey(p)] }));
+}
+
+function requestRemotePhotos(id) {
+  if (!id || !CONFIG.photoUrl || !state.user || remotePhotos[id] || !navigator.onLine) return;
+  setTimeout(() => loadRemotePhotos(id), 0);
+}
+
+async function loadRemotePhotos(id) {
+  const cur = remotePhotos[id];
+  if (cur && (cur.state === 'loading' || cur.state === 'done')) return;
+  remotePhotos[id] = { state:'loading' };
+  rerenderReportFor(id);
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), CONFIG.photoTimeoutMs) : null;
+  try {
+    const sep = CONFIG.photoUrl.indexOf('?') === -1 ? '?' : '&';
+    const url = CONFIG.photoUrl + sep + 'pmId=' + encodeURIComponent(id) +
+                '&role=' + encodeURIComponent(state.user.role) +
+                '&userId=' + encodeURIComponent(state.user.userId || '') +
+                '&branch=' + encodeURIComponent(state.user.branch || '') +
+                '&zone=' + encodeURIComponent(state.user.zone || '');
+    const res = await fetch(url, ctl ? { method:'GET', signal:ctl.signal } : { method:'GET' });
+    if (!res.ok) throw new Error('flow returned ' + res.status);
+    const data = await res.json();
+    const photos = (Array.isArray(data) ? data : (data.photos || []))
+      .filter(x => x && typeof x.dataUrl === 'string' && /^data:image\/[a-z+.-]+;base64,./i.test(x.dataUrl));
+    remotePhotos[id] = { state:'done', photos, allowed: data.allowed !== false };
+  } catch (e) {
+    remotePhotos[id] = { state:'failed',
+      error: e && e.name === 'AbortError' ? t('timed out') : (e && e.message) || String(e) };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  rerenderReportFor(id);
+}
+
+function rerenderReportFor(id) {
+  if (reportData && reportData.surveyId === id && $('#reportView').classList.contains('show')) {
+    const y = window.scrollY;
+    buildReport(reportData);
+    window.scrollTo(0, y);
+  }
+}
+
+function remotePhotoNote(id, missing) {
+  const n = missing + ' ';
+  const retry = '<button type="button" class="rphoto-retry" data-retry-photos="' + esc(id) + '">' +
+                esc(t('Try again')) + '</button>';
+  const box = (msg, withRetry) => '<div class="notavail rphoto-note">' + esc(msg) + (withRetry ? ' ' + retry : '') + '</div>';
+  if (!CONFIG.photoUrl) return box(t('Photographs were not kept on this device for this visit.'));
+  const r = remotePhotos[id];
+  if (!r) return navigator.onLine
+    ? box(n + t('photographs are loading from SharePoint…'))
+    : box(t('Connect to the internet to load the photographs from SharePoint.'), true);
+  if (r.state === 'loading') return box(n + t('photographs are loading from SharePoint…'));
+  if (r.state === 'failed') return box(t('Could not load the photographs from SharePoint.') + ' (' + r.error + ')', true);
+  if (r.allowed === false) return box(t('This visit\'s photographs are outside your access.'));
+  return box(n + t('photographs were not found in SharePoint for this visit.'), true);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-retry-photos]');
+  if (!b) return;
+  const id = b.getAttribute('data-retry-photos');
+  delete remotePhotos[id];
+  if (!navigator.onLine) { toast(t('Connect to the internet to load the photographs from SharePoint.')); return; }
+  loadRemotePhotos(id);
+});
 
 let reportTab = 'survey';
 function showReportTab(tab) {
@@ -3192,6 +3289,7 @@ function renderDiagnostics() {
     [t('Device storage used'), storageUsedKB() < 0 ? '—' : storageUsedKB() + ' KB'],
     [t('Submit flow'), CONFIG.flowUrl ? t('configured') : t('not configured — device only')],
     [t('List flow'), CONFIG.listUrl ? t('configured') : t('not configured — device only')],
+    [t('Photo flow'), CONFIG.photoUrl ? t('configured') : t('not configured — device only')],
     [t('Sign-in directory'), CONFIG.authUrl ? t('SharePoint') : t('bundled user list')],
     [t('Loaded from SharePoint'), remoteLoadedAt ? remoteSurveys.length + ' · ' + remoteLoadedAt.toLocaleTimeString()
        : (lastRemoteError || '—')],
