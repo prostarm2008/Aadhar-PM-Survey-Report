@@ -11,7 +11,7 @@
    Bump CACHE_VERSION on every deployment. If you forget, engineers
    already running the app keep the previous build until they clear it.
 ------------------------------------------------------------------ */
-const CACHE_VERSION = 'prostarm-pm-checklist-v4';
+const CACHE_VERSION = 'prostarm-pm-checklist-v5';
 const ASSETS = [
   './', './index.html',
   './css/style.css',

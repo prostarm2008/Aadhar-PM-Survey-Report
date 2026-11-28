@@ -7,7 +7,7 @@
    are kept apart.
    ============================================================ */
 
-const APP_VERSION = 'PM-v4';
+const APP_VERSION = 'PM-v5';
 
 const CONFIG = {
   brand: 'ProstarM',
@@ -51,7 +51,10 @@ const CONFIG = {
   photoQuality: 0.72,          // starting quality
   photoTargetKB: 110,          // aim for this or smaller
   photoMinQuality: 0.4,        // never go below this, however large the frame
-  gpsRequired: true,
+  // Location is optional: some engineers' phones cannot report one. When
+  // false the checklist reaches 100% and submits without it; a location the
+  // engineer does capture is still saved and printed. Set true to require it.
+  gpsRequired: false,
   requiredPhotos: { site: 1, ups: 1, battery: 1, bms: 0, pmwork: 1, safety: 0, wire: 1 },
 
   /* A neutral-to-earth reading above this is worth flagging. */
@@ -216,7 +219,7 @@ const STEPS = [
 ];
 
 const MANDATORY = {
-  visit:   ['site','photo:site','gps'],
+  visit:   ['site','photo:site'].concat(CONFIG.gpsRequired ? ['gps'] : []),
   ups:     ['upsMake','upsSerial','upsMode','alarmPresent','photo:ups'],
   battery: ['battType','inspPhysical','photo:battery'],
   bms:     ['battBankV','backupTested','inspSafety'],
@@ -1809,13 +1812,13 @@ function paintGps() {
     $('#btnGps').textContent = t('Capture again');
   } else {
     box.classList.remove('ok');
-    out.textContent = t('Location not captured.');
+    out.textContent = t(CONFIG.gpsRequired ? 'Location not captured.' : 'Location not captured — optional.');
     $('#btnGps').textContent = t('Capture location');
   }
 }
 
 function captureGps() {
-  if (!navigator.geolocation) { $('#gpsOut').textContent = 'This device does not report a location.'; return; }
+  if (!navigator.geolocation) { $('#gpsOut').textContent = t(CONFIG.gpsRequired ? 'This device does not report a location.' : 'This device does not report a location. You can submit without it.'); return; }
   $('#btnGps').disabled = true;
   $('#gpsOut').textContent = t('Reading location…');
   navigator.geolocation.getCurrentPosition(
@@ -1827,7 +1830,9 @@ function captureGps() {
     },
     () => {
       $('#btnGps').disabled = false;
-      $('#gpsOut').textContent = t('Location unavailable. Allow location access, move near a window or step outside, then try again.');
+      $('#gpsOut').textContent = t(CONFIG.gpsRequired
+        ? 'Location unavailable. Allow location access, move near a window or step outside, then try again.'
+        : 'Location unavailable. Try again near a window or outside — or carry on, it is optional.');
     },
     { enableHighAccuracy:true, timeout:15000, maximumAge:0 }
   );

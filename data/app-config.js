@@ -30,7 +30,7 @@ const APP_CONFIG = {
      report, not only the engineer whose phone took them. Paste the URL
      of the imported "PM 3 Get photos". Leave empty and reports show only
      photos held on this device. */
-  photoUrl: 'https://default000090a2d8654861ba6937e8e47451.72.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/1251d981d0174daebf77b18a3344fd84/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LAyvDox02p4_xsDkDmK14BmCjWBYjwK8bp58qMieqDs',
+  photoUrl: '',
 
   /* Sign-in. This is the EXISTING Site Survey auth flow and it is
      deliberately unchanged: both apps check the same employee code and
