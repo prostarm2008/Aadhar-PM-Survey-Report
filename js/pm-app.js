@@ -7,7 +7,7 @@
    are kept apart.
    ============================================================ */
 
-const APP_VERSION = 'PM-v5';
+const APP_VERSION = 'PM-v6';
 
 const CONFIG = {
   brand: 'ProstarM',
@@ -2671,7 +2671,7 @@ function remotePhotoNote(id, missing) {
   const retry = '<button type="button" class="rphoto-retry" data-retry-photos="' + esc(id) + '">' +
                 esc(t('Try again')) + '</button>';
   const box = (msg, withRetry) => '<div class="notavail rphoto-note">' + esc(msg) + (withRetry ? ' ' + retry : '') + '</div>';
-  if (!CONFIG.photoUrl) return box(t('Photographs were not kept on this device for this visit.'));
+  if (!CONFIG.photoUrl) return box(t('These photographs are saved in SharePoint, but the photo flow address (photoUrl in data/app-config.js) is not set, so they cannot be shown here.'));
   const r = remotePhotos[id];
   if (!r) return navigator.onLine
     ? box(n + t('photographs are loading from SharePoint…'))

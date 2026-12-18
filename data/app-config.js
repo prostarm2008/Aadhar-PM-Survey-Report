@@ -30,7 +30,7 @@ const APP_CONFIG = {
      report, not only the engineer whose phone took them. Paste the URL
      of the imported "PM 3 Get photos". Leave empty and reports show only
      photos held on this device. */
-  photoUrl: '',
+  photoUrl: '',   // <<< PASTE the HTTP URL of "PM 3 Get photos" between the quotes
 
   /* Sign-in. This is the EXISTING Site Survey auth flow and it is
      deliberately unchanged: both apps check the same employee code and

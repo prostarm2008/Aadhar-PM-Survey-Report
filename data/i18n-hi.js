@@ -639,6 +639,7 @@ const I18N = { hi: {
 "PM visits completed": "पूर्ण PM विज़िट",
 "Part name, quantity and why it is needed.": "पुर्ज़े का नाम, मात्रा एवं आवश्यकता का कारण।",
 "Photographs were not kept on this device for this visit.": "इस विज़िट की फोटो इस डिवाइस पर सुरक्षित नहीं हैं।",
+"These photographs are saved in SharePoint, but the photo flow address (photoUrl in data/app-config.js) is not set, so they cannot be shown here.": "ये फोटो SharePoint में सेव हैं, लेकिन फोटो फ्लो का पता (data/app-config.js में photoUrl) सेट नहीं है, इसलिए इन्हें यहाँ नहीं दिखाया जा सकता।",
 "Location (optional)": "लोकेशन (वैकल्पिक)",
 "Capture the GPS location while standing at the site, if your phone supports it. It is optional — the checklist can be completed and submitted without it.": "यदि आपका फ़ोन सपोर्ट करता है तो साइट पर खड़े होकर GPS लोकेशन कैप्चर करें। यह वैकल्पिक है — इसके बिना भी चेकलिस्ट पूरी करके सबमिट की जा सकती है।",
 "Location not captured — optional.": "लोकेशन कैप्चर नहीं हुई — वैकल्पिक।",
